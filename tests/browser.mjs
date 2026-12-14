@@ -100,7 +100,11 @@ try {
         const record=await page.evaluate(()=>JSON.parse(localStorage.getItem('sunset.1.runs'))[0])
         assert.ok(record.score>=160)
         assert.equal(record.color,1)
-        const link=await page.evaluate(async record=>(await import('./js/game.mjs')).challengeCode(record),record)
+        const link=await page.evaluate(async record=>{
+          const entry=new URL(document.querySelector('script[type=module]').src)
+          const game=new URL('./game.mjs'+entry.search,entry)
+          return (await import(game.href)).challengeCode(record)
+        },record)
         await page.goto(url+link)
         await page.getByText('Race rival',{exact:true}).last().waitFor()
         await shot('challenge')

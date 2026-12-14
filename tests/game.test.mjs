@@ -76,3 +76,13 @@ test('challenge links have bounded inputs and fall back to the road for very lon
   const base={seed:713,score:19090,color:3}
   assert.deepEqual(parseCode(challengeCode({...base,data:'a'.repeat(1900)})),{...base,data:''})
 })
+
+test('the original Sunset Bay challenge still reaches its published distance',()=>{
+  const challenge=parseCode('#race=1.nh.115.1.QlX83A7M6NhP4Kr2')
+  const r=new Run(challenge.seed,decode(challenge.data))
+  for(let i=0;i<1800 && !r.dead;i++) r.tick()
+  assert.equal(r.dead,true)
+  assert.equal(r.score,1337)
+  assert.equal(r.passed,22)
+  assert.equal(r.bolts,4)
+})
