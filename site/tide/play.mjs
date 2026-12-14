@@ -261,7 +261,7 @@ function results(){
     show('results',f.mode.name+'  ·  Tide '+f.god.label,title,
       '<p class="subtitle">'+message+'</p><div class="total">'+fmt(hunt.score)+'</div><small>'+caption+'</small>'+
       '<div class="stats"><div><b>'+hunt.captures+'</b><small>Pearls</small></div><div><b>×'+hunt.peak+'</b><small>Best chain</small></div><div><b>'+hunt.duration.toFixed(1)+'s</b><small>Survived</small></div></div>'+
-      primary('retry',won&&!rival?'Hunt again':'Try again')+button('share',icon('share')+' Challenge a friend','line')+
+      primary('retry',won&&!rival?'Hunt again':'Try again')+button('share',icon('sendIcon')+' Challenge a friend','line')+
       '<p id="shareStatus" role="status"></p>'+leave)
     $('retry').onclick=()=>begin(hunt.mode,won&&!rival?undefined:hunt.seed)
     $('share').onclick=share
