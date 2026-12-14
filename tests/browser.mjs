@@ -29,7 +29,14 @@ try {
   for (const [width,height,phone] of [[320,568,true],[390,844,true],[844,390,true],[768,1024,true],[1440,900,false]]) {
     console.log('Checking',width,height)
     const page=await browser.newPage({viewport:{width,height},isMobile:phone,hasTouch:phone})
-    page.setDefaultTimeout(15000)
+    page.setDefaultTimeout(12000)
+    const events=[]
+    page.on('console',msg=>{if(msg.text().startsWith('control '))events.push(msg.text())})
+    await page.addInitScript(()=>{
+      for(const type of ['pointerdown','pointerup','pointercancel','click']){
+        document.addEventListener(type,e=>console.log('control '+type,e.target.closest('button')?.id||e.target.id,e.pointerType,document.body.dataset.state),true)
+      }
+    })
     page.on('pageerror',e=>{console.error(e);errors.push(String(e))})
     page.on('response',r=>{if(r.status()>=400&&!r.url().endsWith('/favicon.ico'))errors.push(r.url())})
     const state=name=>page.waitForSelector('body[data-state="'+name+'"]')
@@ -137,7 +144,7 @@ try {
         await shot('legacy')
       }
     }catch(e){
-      console.error(await page.locator('body').innerText())
+      console.error(events.slice(-16),await page.locator('body').innerText())
       await shot('error')
       throw e
     }

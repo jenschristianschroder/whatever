@@ -188,8 +188,8 @@ function feedback(type,data){
   }
 }
 function pause(){
-  if(state!=='playing'&&state!=='ready')return
-  prior=state
+  if(state!=='playing'&&!waiting())return
+  prior=state==='resume'?'playing':state
   stopInput()
   show('paused',hunt.practice?'Practice':f.mode.name+'  ·  Tide '+f.god.label,'Paused',mark+
     '<p><strong>'+f.god.rule+'.</strong> '+f.god.hint+'</p>'+
@@ -289,7 +289,14 @@ $('next').onclick=()=>switchMode(1)
 $('start').onclick=()=>begin()
 $('guide').onclick=guide
 $('records').onclick=journal
-$('pause').onclick=()=>state==='resume'?(set('playing'),pause()):pause()
+// The pause control must also work during a drag, when a second finger
+// doesn't generate a synthetic mouse click.
+$('pause').addEventListener('pointerdown',event=>{
+  if(event.button!==0)return
+  event.preventDefault()
+  pause()
+})
+$('pause').onclick=pause
 $('sound').onclick=toggle
 
 const waiting=()=>state==='ready'||state==='resume'
