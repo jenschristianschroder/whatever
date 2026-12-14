@@ -28,7 +28,8 @@ jobs:
       - name: Version the module graph, styles and offline cache together
         run: |
           revision="${GITHUB_SHA:0:12}"
-          sed -i -E "s/DEVELOPMENT_BUILD/$revision/g; s/\\.(mjs|css)/.\\1?v=$revision/g" site/index.html site/rush.html site/js/*.mjs site/tide/*.mjs site/sw.js
+          sed -i -E "s/DEVELOPMENT_BUILD/$revision/g; s/\\.(mjs|css)(['\"])/.\\1?v=$revision\\2/g" site/index.html site/rush.html site/js/*.mjs site/tide/*.mjs site/sw.js
+          for source in site/js/*.mjs site/tide/*.mjs site/sw.js; do node --check "$source"; done
       - name: Install the test driver
         run: npm install --ignore-scripts --no-package-lock --no-save --no-audit --no-fund playwright-core@1.56.1
       - name: Check phone and desktop layouts in Chrome
