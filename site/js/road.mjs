@@ -140,60 +140,102 @@ function embankment(c,p) {
   const {w,h,hz,center,radius,rise,play}=p
   const bank=vertical(c,hz,hz+rise,[[0,'#572255'],[.31,'#241337'],[1,'#0f0c29']])
   const breadth=mix(1.72,1.98,play)
-  for(let y=hz;y<h;y++) {
-    const t=(y-hz)/rise
-    const x=center(t)
-    if (radius*t>Math.max(x,w-x)) break
-    const r=radius*t*breadth
-    const rough=Math.round(2*Math.sin(83*y)+2*Math.cos(57*y))
-    box(c,bank,x-r+rough,y,2*r+1)
-    if(y%3===0) {
-      box(c,'#a234714a',x-r+rough,y,6+t*14)
-      box(c,'#a234714a',x+r+rough-6-t*14,y,6+t*14)
+  c.fillStyle=bank
+  c.beginPath()
+  c.moveTo(center(0),hz)
+  for(const side of [-1,1]) {
+    for(let i=0;i<=64;i++) {
+      const dy=Math.round((side===1?64-i:i)*(h-hz)/64)
+      const t=dy/rise
+      const x=center(t)+side*radius*t*breadth
+      c.lineTo(Math.round(x+2*Math.sin(i*41)),hz+dy)
     }
   }
+  c.fill()
+}
+
+// Each palette row holds the asphalt, its reflected light, the curbs and
+// paint at one depth. Build this small lookup once instead of asking Canvas
+// to blend thousands of individual gradient strokes on every frame.
+function roadPalette() {
+  const c=surface(24,256)
+  const asphalt=vertical(c,0,256,[[0,'#a74177'],[.075,'#703476'],[.20,'#442464'],[.44,'#2a1c50'],[.75,'#1c1440'],[1,'#100d2d']])
+  const stripe=vertical(c,0,256,[[0,'#ffcf93'],[.32,'#ffadba'],[.66,'#b284cb'],[1,'#685897']])
+  const shine=vertical(c,0,256,[[0,'#ff945b99'],[.15,'#ff617249'],[.6,'#ff407307'],[1,'#ff477500']])
+  box(c,asphalt,0,0,24,256)
+  const colors=[ink,asphalt,'#130a341a',shine,shine,'#ff79dd13','#0f062c32',
+    '#ff236f','#f99b98','#a71259','#aa4778','#ffe4b8','#4dfbff',
+    '#ff438083','#40cdff88','#ff4f9418','#2734fd22','#fd539d70',stripe,'#affaff',
+    '#ff79dd13','#0f062c32']
+  box(c,'#130a341a',4,0,1,256)
+  box(c,shine,20,0,2,256)
+  colors.forEach((color,x)=>box(c,color,x,0,1,256))
+  return new Uint32Array(c.getImageData(0,0,24,256).data.buffer)
+}
+
+// Write horizontal spans into one reusable RGBA surface. Copying whole pixels
+// from the palette avoids making any assumptions about the device's byte order.
+function asphalt(c,p,assets,boost) {
+  const {w,h,hz,rise,radius,center,distance}=p
+  const height=h-hz
+  if(!assets.pavement || assets.pavement.w!==w || assets.pavement.h!==h) {
+    const layer=surface(w,h)
+    const image=layer.createImageData(w,h)
+    assets.pavement={w,h,layer,image,pixels:new Uint32Array(image.data.buffer)}
+  }
+  const {layer,image,pixels}=assets.pavement
+  const table=assets.palette??=roadPalette()
+  pixels.fill(0,0,height*w)
+  let row=0, palette=0
+  function span(x0,x1,index) {
+    const a=Math.max(0,Math.round(x0)), b=Math.min(w,Math.round(x1))
+    if(b>a) pixels.fill(table[palette+index],row+a,row+b)
+  }
+  for(let i=1;i<height;i++) {
+    row=i*w
+    palette=Math.floor(i*256/height)*24
+    const t=i/rise, half=radius*t, x=center(t)
+    const z=lens/t+distance
+    const rough=(z*2.75|0)
+    const curb=(z/3.3|0)%2
+    const dash=z%10.5<5.7
+    const base=rough%6<2?2:1
+    span(x-half*1.14,x+half*1.14,0)
+    span(x-half,x+half,base)
+    const noise=Math.sin(rough*14.17861)*43817
+    const band=noise-Math.floor(noise)
+    const size=half*(.24+band*.4)
+    span(x-size,x+size,base+2)
+    if(i>18) {
+      for(let j=0;j<4;j++) {
+        const xn=(band*15.47+((i+hz)%5)*1.75+j*.246)%1
+        const edge=x-half+1.9*half*xn
+        const lit=Math.abs(edge-x)<size
+        span(edge,edge+half*.07*band,(lit?20:5)+(j+1)%2)
+      }
+    }
+    const side=(a,b,col)=>{
+      const inner=half*a, outer=Math.max(inner+1,half*b)
+      span(x-outer,x-inner,col)
+      span(x+inner,x+outer,col)
+    }
+    side(.993,1.09,7+curb)
+    side(1.03,1.083,9+curb)
+    side(.82,.94,boost?16:15)
+    side(.94,.977,boost?14:13)
+    side(.976,.995,boost?12:11)
+    if(dash) {
+      side(.318,.35,17)
+      side(.321,.345,boost?19:18)
+    }
+  }
+  layer.putImageData(image,0,0,0,0,w,height)
+  c.drawImage(layer.canvas,0,0,w,height,0,hz,w,height)
 }
 
 export function roadway(c,p,assets,boost) {
-  const {w,h,hz,rise,radius,center,distance}=p
   embankment(c,p)
   for(const sign of [-1,1]) edgeScenery(c,p,assets,sign)
-  const asphalt=vertical(c,hz,h,[[0,'#a74177'],[.075,'#703476'],[.20,'#442464'],[.44,'#2a1c50'],[.75,'#1c1440'],[1,'#100d2d']])
-  const stripe=vertical(c,hz,h,[[0,'#ffcf93'],[.32,'#ffadba'],[.66,'#b284cb'],[1,'#685897']])
-  const shine=vertical(c,hz,h,[[0,'#ff945b99'],[.15,'#ff617249'],[.6,'#ff407307'],[1,'#ff477500']])
-  for(let y=hz+1;y<h;y++) {
-    const t=(y-hz)/rise, half=radius*t, x=center(t)
-    const z=lens/t+distance
-    const rough=(z*2.75|0)
-    const curb=(z/3.3|0)%2===0
-    const dash=z%10.5<5.7
-    box(c,ink,x-half*1.14,y,half*2.28)
-    box(c,asphalt,x-half,y,half*2+1)
-    if(rough%6<2) box(c,'#130a341a',x-half,y,half*2)
-    const noise=Math.sin(rough*14.17861)*43817
-    const band=(noise-Math.floor(noise))
-    box(c,shine,x-half*(.24+band*.4),y,half*(.49+band*.8))
-    if(y>hz+18) {
-      for(let j=0;j<4;j++) {
-        const xn=(band*15.47+(y%5)*1.75+j*.246)%1
-        box(c,j%2?'#ff79dd13':'#0f062c32',x-half+1.9*half*xn,y,half*.07*band)
-      }
-    }
-    for(let sign=-1;sign<=1;sign+=2) {
-      const paint=(a,b,col)=>{
-        const l=Math.round(x+sign*half*a),r=Math.round(x+sign*half*b)
-        if(Math.min(l,r)<=w && Math.max(l,r)>=0) box(c,col,Math.min(l,r),y,Math.max(1, Math.abs(r-l)))
-      }
-      paint(.993,1.09,curb?'#ff236f':'#f99b98')
-      paint(1.03,1.083,curb?'#a71259':'#aa4778')
-      paint(.976,.995,boost?'#4dfbff':'#ffe4b8')
-      paint(.94,.977,boost?'#40cdff88':'#ff438083')
-      paint(.82,.94,boost?'#2734fd22':'#ff4f9418')
-      if(dash) {
-        paint(.318,.35,'#fd539d70')
-        paint(.321,.345,boost?'#affaff':stripe)
-      }
-    }
-  }
+  asphalt(c,p,assets,boost)
   for(const side of [-1,1]) rail(c,p,side)
 }

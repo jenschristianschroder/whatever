@@ -81,6 +81,19 @@ try {
       await shot('paused')
       await page.getByText('Resume',{exact:true}).click()
       await state('run')
+      // The distance readout is refreshed once per driving frame. Measure real
+      // clock time, but avoid a hard frame-rate requirement on shared runners.
+      const rate=await page.evaluate(()=>new Promise(resolve=>{
+        const start=performance.now()
+        let frames=0
+        const observer=new MutationObserver(()=>frames++)
+        observer.observe(document.querySelector('#distance'),{childList:true})
+        setTimeout(()=>{
+          observer.disconnect()
+          resolve(Math.round(frames*1000/(performance.now()-start)))
+        },1600)
+      }))
+      console.log('Observed driving frames per second at width',width,rate)
       if(phone) {
         await state('results')
         await shot('results')

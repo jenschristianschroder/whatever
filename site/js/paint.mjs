@@ -35,13 +35,18 @@ export function shape(c, color, ...points) {
   c.closePath()
   c.fill()
 }
+const lights=new Map()
 export function glow(c, x, y, r, color, height = r) {
-  c.save()
-  c.translate(x, y)
-  c.scale(1, height / r)
-  c.fillStyle = stops(c.createRadialGradient(0, 0, 0, 0, 0, r), [[0,color], [1,color.slice(0,7)+'00']])
-  c.fillRect(-r, -r, 2*r, 2*r)
-  c.restore()
+  const size=r>90?384:96
+  const key=color+size
+  if(!lights.has(key)){
+    const sprite=surface(size,size), mid=size/2
+    const radial=sprite.createRadialGradient(mid,mid,0,mid,mid,mid)
+    sprite.fillStyle=stops(radial,[[0,color], [1,color.slice(0,7)+'00']])
+    sprite.fillRect(0,0,size,size)
+    lights.set(key,sprite.canvas)
+  }
+  c.drawImage(lights.get(key), x-r,y-height,2*r,2*height)
 }
 export function pixelLine(c, color, x0, y0, x1, y1, width = 1) {
   const n = Math.ceil(Math.max(Math.abs(x1-x0), Math.abs(y1-y0))) || 1
