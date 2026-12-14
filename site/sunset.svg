@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 640 250">
+ <defs>
+  <linearGradient id="chrome" x2="0%" y2="100%">
+   <stop stop-color="#fffbd4"/><stop offset=".37" stop-color="#fffaec"/>
+   <stop offset=".475" stop-color="#ffe4bf"/><stop offset=".5" stop-color="#ffbd91"/>
+   <stop offset=".515" stop-color="#ff857c"/><stop offset=".69" stop-color="#ffa28e"/>
+   <stop offset=".96" stop-color="#fff5d9"/><stop offset="1" stop-color="#fff"/>
+  </linearGradient>
+  <linearGradient id="pink" x2="0%" y2="100%">
+   <stop stop-color="#ff97c7"/><stop offset=".38" stop-color="#ff4b99"/>
+   <stop offset=".85" stop-color="#ff167a"/><stop offset="1" stop-color="#ff3b87"/>
+  </linearGradient>
+  <path id="s" d="M0 62H29V70H54V58H13L0 45V14L14 0H82V22H29V35H69L83 49V78L70 92H0Z"/>
+  <g id="word" transform="translate(74 24) skewX(-13)">
+   <use xlink:href="#s"/>
+   <path d="M89 0H119V67H145V0H175V78L161 92H103L89 78Z"/>
+   <path d="M182 0H214L243 48V0H271V92H239L210 44V92H182Z"/>
+   <use xlink:href="#s" x="278"/>
+   <path d="M368 0H446V23H398V35H439V56H398V69H446V92H368Z"/>
+   <path d="M452 0H536V25H509V92H479V25H452Z"/>
+  </g>
+  <path id="star" d="M0-25Q2-3 6-3L23 0 6 2Q2 3 0 24Q-2 3-6 2L-22 0-6-3Q-2-3 0-25" fill="#fffceb"/>
+  <g id="brush" transform="translate(186 101) rotate(-8 152 43) skewX(-14)">
+   <!-- A single sweeping R, then the three connected lowercase letters. -->
+   <path fill-rule="evenodd" d="M6 25Q40-7 100-6Q132-5 122 15Q113 35 62 48Q97 62 142 111Q94 80 47 61L28 96L12 98L22 69L13 70L13 58L29 49L44 20L13 32ZM62 15L50 39Q92 25 100 12Q87 10 62 15Z"/>
+   <path d="M110 45L129 40Q109 81 116 76Q130 67 148 43L165 41Q149 70 153 74Q161 73 177 60L177 69Q157 92 143 89Q132 88 136 76Q110 100 101 86Q95 76 110 45Z"/>
+   <path d="M205 51Q212 41 198 49Q186 57 196 61Q225 75 198 87Q172 98 158 86L169 77Q188 82 191 76Q192 74 179 69Q161 59 184 43Q205 30 218 36Q225 41 218 51Z"/>
+   <path d="M203 85L242 1L260 0L234 56Q258 35 271 38Q280 41 270 59Q263 72 267 71Q284 66 315 49Q286 79 264 85Q241 91 248 70L255 57Q243 62 221 87L204 89Z"/>
+   <path d="M-23 110Q110 85 315 92L281 99L301 100Q162 100 1 120L-8 116L18 111Z"/>
+   <path d="M137 108L265 104L133 112ZM-2 22L34 2L52 0ZM224 27L240-1L224 39ZM34 86L45 66L36 88ZM278 72L311 57L288 72Z"/>
+  </g>
+ </defs>
+ <g stroke-linejoin="round">
+  <path fill="#ff4885" d="M5 56H70L67 66ZM19 78H62L59 86ZM628 56H583L580 66ZM610 78H578L576 86Z"/>
+  <use xlink:href="#word" stroke="#17092d" stroke-width="13" transform="translate(0 9)"/>
+  <use xlink:href="#word" stroke="#bc1a68" stroke-width="5" transform="translate(0 7)"/>
+  <use xlink:href="#word" stroke="#240c43" stroke-width="7" transform="translate(0 3)"/>
+  <use xlink:href="#word" fill="url(#chrome)" stroke="#ffefd5" stroke-width="1.7"/>
+  <use xlink:href="#brush" fill="#220c3b" stroke="#220c3b" stroke-width="9" transform="translate(1 5)"/>
+  <use xlink:href="#brush" fill="#e80d71" stroke="#fe1276" stroke-width="2.8" transform="translate(0 2)"/>
+  <use xlink:href="#brush" fill="url(#pink)" stroke="#ff78ae" stroke-width="1.3"/>
+  <use xlink:href="#star" transform="translate(103 23) scale(.89)"/>
+  <use xlink:href="#star" transform="translate(574 48) scale(.62)"/>
+  <use xlink:href="#star" transform="translate(156 149) scale(.56)"/>
+  <use xlink:href="#star" transform="translate(478 174) scale(.52)"/>
+ </g>
+</svg>
