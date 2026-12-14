@@ -134,8 +134,29 @@ function edgeScenery(c,p,assets,side) {
   }
 }
 
+// Project the full verge before adding the scattered foliage on top of it.
+// Its width follows the road through corners and covers the bottom of each tree.
+function embankment(c,p) {
+  const {w,h,hz,center,radius,rise,play}=p
+  const bank=vertical(c,hz,hz+rise,[[0,'#572255'],[.31,'#241337'],[1,'#0f0c29']])
+  const breadth=mix(1.72,1.98,play)
+  for(let y=hz;y<h;y++) {
+    const t=(y-hz)/rise
+    const x=center(t)
+    if (radius*t>Math.max(x,w-x)) break
+    const r=radius*t*breadth
+    const rough=Math.round(2*Math.sin(83*y)+2*Math.cos(57*y))
+    box(c,bank,x-r+rough,y,2*r+1)
+    if(y%3===0) {
+      box(c,'#a234714a',x-r+rough,y,6+t*14)
+      box(c,'#a234714a',x+r+rough-6-t*14,y,6+t*14)
+    }
+  }
+}
+
 export function roadway(c,p,assets,boost) {
   const {w,h,hz,rise,radius,center,distance}=p
+  embankment(c,p)
   for(const sign of [-1,1]) edgeScenery(c,p,assets,sign)
   const asphalt=vertical(c,hz,h,[[0,'#a74177'],[.075,'#703476'],[.20,'#442464'],[.44,'#2a1c50'],[.75,'#1c1440'],[1,'#100d2d']])
   const stripe=vertical(c,hz,h,[[0,'#ffcf93'],[.32,'#ffadba'],[.66,'#b284cb'],[1,'#685897']])

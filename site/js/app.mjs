@@ -93,6 +93,7 @@ function hideDialog(){
 
 function home(){
   sound.stop()
+  $('view').setAttribute('aria-label','Sunset highway with three lanes, passing cars and collectible lightning bolts')
   hideDialog()
   play=impact=spin=0
   run=null
@@ -132,11 +133,11 @@ function button(label,action,style='secondary',symbol=''){
 
 function help(){
   const phone=matchMedia('(pointer: coarse)').matches
-  const how=phone?'Tap the left or right half of the screen, or swipe to change lanes.':'Use the arrow keys or A and D. You can also click either side of the road.'
+  const how=phone?'Tap either side of the road or swipe left or right.':'Use the arrow keys, A and D, or click either side of the road.'
   dialog('Driver’s guide','How to play',
     '<div class="help">'+icon('key')+'<span><b>Change lanes</b>'+how+' The car accelerates on its own.</span></div>'+
-    '<div class="help">'+icon('power')+'<span><b>Collect three bolts</b>Rush kicks in automatically. For a few seconds you can drive straight through traffic.</span></div>'+
-    '<div class="help">'+icon('trophy')+'<span><b>Go the distance</b>One crash ends the run. Open the trophy to replay a best run or challenge a friend.</span></div>',closeMenuDialog)
+    '<div class="help">'+icon('power')+'<span><b>Collect three bolts</b>Rush kicks in automatically. Drive through traffic until the blue flames fade.</span></div>'+
+    '<div class="help">'+icon('trophy')+'<span><b>Go the distance</b>One crash ends the run. Tap the trophy for replays and challenges.</span></div>',closeMenuDialog)
   button('Got it',closeMenuDialog,'primary')
 }
 
@@ -324,7 +325,7 @@ function render(now){
   requestAnimationFrame(render)
   if(document.hidden) return
   if(!needsDraw) {
-    if(['paused','results'].includes(state)) return
+    if(['paused','results'].includes(state) || dismiss) return
     if(state==='menu' && (reduced.matches || now-lastDraw<1000/(spin?50:23))) return
     if(now-lastDraw<1000/66) return
   }
@@ -434,3 +435,8 @@ updateMenu()
 updateAudio()
 if(challenge) challengeInfo()
 requestAnimationFrame(render)
+
+if('serviceWorker' in navigator && window.isSecureContext) {
+  navigator.serviceWorker.register('./sw.js',{scope:'./',updateViaCache:'none'})
+    .catch(()=>{/* A blocked cache only affects offline play. */})
+}

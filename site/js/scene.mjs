@@ -45,6 +45,7 @@ export class Scene {
     this.h=this.canvas.height=Math.max(1,Math.round(ch*scale))
     this.c.imageSmoothingEnabled=false
     this.skies.clear()
+    this.parked=null
     this.skyHeight=Math.round(this.h*.486)
     this.particles=[]
   }
@@ -108,7 +109,14 @@ export class Scene {
       blit(c,this.cross.canvas,0,0)
     }
     c.restore()
-    roadway(c,p,this.assets,boost)
+    if(!play) {
+      if(!this.parked) {
+        const road=surface(w,h)
+        roadway(road,p,this.assets,false)
+        this.parked=road.canvas
+      }
+      blit(c,this.parked,0,0)
+    } else roadway(c,p,this.assets,boost)
     if(run && play>.38) {
       c.globalAlpha=clamp((play-.38)/.62)
       this.objects(p,run,time)

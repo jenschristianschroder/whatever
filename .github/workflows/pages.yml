@@ -25,6 +25,8 @@ jobs:
           persist-credentials: false
       - name: Test the simulation
         run: node --test tests/*.test.mjs
+      - name: Version the offline cache
+        run: sed -i "s/DEVELOPMENT_BUILD/$GITHUB_SHA/g" site/sw.js
       - name: Install the test driver
         run: npm install --ignore-scripts --no-package-lock --no-save --no-audit --no-fund playwright-core@1.56.1
       - name: Check phone and desktop layouts in Chrome

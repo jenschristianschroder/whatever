@@ -4,6 +4,8 @@
 
 A one-thumb arcade racer with a pixel-art coastline and an original Web Audio synth score. The road cycles through Sunset Bay, Violet Ridge, Midnight Keys and Daybreak Point.
 
+Save the game to your phone’s home screen for a standalone view. After the first successful load, a service worker stores the game for offline play in browsers that support it.
+
 ## Drive
 
 - Tap either half of the screen, swipe sideways, or use the arrow keys or A and D. The car accelerates automatically.
@@ -31,7 +33,7 @@ The simulation uses a fixed 60 Hz clock independent of display refresh. Run the 
 node --test tests/*.test.mjs
 ```
 
-The browser smoke test needs Chrome and Playwright Core. It serves the site at a project subpath, tests the interface at five sizes, and saves screenshots in `test-results/`.
+The browser smoke test needs Chrome and Playwright Core. It serves the site at a project subpath, tests the interface at five sizes, checks an offline reload, and saves screenshots in `test-results/`.
 
 ```sh
 npm install --no-save --no-package-lock --ignore-scripts playwright-core@1.56.1

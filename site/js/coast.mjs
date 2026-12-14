@@ -131,29 +131,34 @@ export function makeSky(width,horizon,index) {
   if(index!==1) skyline(c,w,h,theme,index===3?-1:1,rand)
   if(index===2) skyline(c,w,h,theme,-1,rand)
   box(c,theme.land[3],0,h,w,1)
-  return { im:c.canvas, extra, theme }
+  const seaH=Math.round(h*.39)
+  const sea=surface(w,seaH)
+  box(sea,vertical(sea,0,seaH,theme.sea.map((col,i)=>[i/3,col])),0,0,w,seaH)
+  for(let i=0; i<w*1.8; i++) {
+    const d=rand()**2
+    const y=d*seaH
+    const light=rand()
+    const x=rand()*w
+    const band=Math.abs(x-w*.5)<h*(.11+d*.42)
+    sea.globalAlpha=(.08+light*.52)*(1-.5*d)
+    box(sea,band?theme.sun[0]:light>.62?theme.sky[4]:theme.land[3],x,y,rand()*14+d*25)
+  }
+  return { im:c.canvas, sea:sea.canvas, extra, theme }
 }
 
 export function drawBay(c, sky, w, h, shift, time, minimal) {
-  const {im,extra,theme}=sky
+  const {im,sea,extra,theme}=sky
   blit(c,im,shift-extra,0)
-  const center=w*.5+shift
-  // A narrow, animated stretch of ocean lies between the cliffs and the guardrail.
-  const seaH=Math.round(h*.39)
-  box(c,vertical(c,h,h+seaH,theme.sea.map((col,i)=>[i/3,col])),0,h+1,w,seaH)
+  blit(c,sea,shift-extra,h+1)
+  if(minimal) return
   const rand=randomStream(5445)
-  for(let i=0; i<Math.min(w*1.8,1500); i++) {
-    const d=rand()**2
-    const y=h+1+d*seaH
-    const light=rand()
-    const x=rand()*w
-    const band=Math.abs(x-center)<h*(.11+d*.42)
-    const wave=rand()*14 + d*25
-    c.globalAlpha=(.08+light*.52)*(1-.5*d)
-    box(c,band?theme.sun[0]:light>.62?theme.sky[4]:theme.land[3],x+Math.sin(i+time*1.5)*3,y,wave)
+  for(let i=0; i<120; i++) {
+    const y=h+1+rand()**2*sea.height
+    const x=rand()*w+shift
+    c.globalAlpha=Math.max(0,Math.sin(time*2.7+i*5.71))*.52
+    box(c,theme.sky[5],x+Math.sin(i+time*1.5)*3,y,2+rand()*11)
   }
   c.globalAlpha=1
-  if(minimal) return
   for(let i=0;i<22;i++) {
     const x=((i*653)%w)+shift, y=h*(.03+((i*83)%61)/100)
     c.globalAlpha=Math.max(0,Math.sin(time*1.8+i*8.7))**4
