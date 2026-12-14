@@ -1,8 +1,13 @@
 // Keep this app independent of other Pages projects on the same origin.
 // The release workflow replaces the development identifier before testing.
-const prefix='sunset-rush:'+self.registration.scope+':'
+const prefix='whatever:'+self.registration.scope+':'
+const legacy='sunset-rush:'+self.registration.scope+':'
 const version=prefix+'DEVELOPMENT_BUILD'
-const files=['./','./index.html','./app.webmanifest','./style.css','./sunset.svg','./icon.svg',
+const files=['./','./index.html','./tide.webmanifest','./tide/koi-192.png','./tide/koi-512.png',
+  './tide/Manrope_400Regular.woff','./tide/Manrope_700Bold.woff','./tide/CormorantGaramond_700Bold.woff',
+  './tide/duel.webp','./tide/sea.webp','./tide/dragon.webp','./tide/game.css','./tide/play.mjs',
+  './tide/hunt.mjs','./tide/music.mjs','./tide/water.mjs','./tide/creatures.mjs',
+  './rush.html','./app.webmanifest','./style.css','./sunset.svg','./icon.svg',
   './arcade-192.png','./arcade-512.png','./fonts/BarlowCondensed_700Bold_Italic.woff',
   './fonts/Montserrat_700Bold.woff','./js/app.mjs','./js/audio.mjs','./js/cars.mjs',
   './js/coast.mjs','./js/game.mjs','./js/paint.mjs','./js/road.mjs','./js/scene.mjs']
@@ -19,7 +24,7 @@ self.addEventListener('install',event=>{
 self.addEventListener('activate',event=>{
   event.waitUntil((async()=>{
     for(const name of await caches.keys()) {
-      if(name.startsWith(prefix)&&name!==version) await caches.delete(name)
+      if((name.startsWith(prefix)||name.startsWith(legacy))&&name!==version) await caches.delete(name)
     }
     await self.clients.claim()
   })())

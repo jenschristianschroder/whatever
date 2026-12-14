@@ -3,7 +3,7 @@
   "short_name": "Sunset Rush",
   "description": "An arcade racer with one-thumb steering, a synth soundtrack and shareable roads.",
   "id": "./",
-  "start_url": "./",
+  "start_url": "./rush.html",
   "scope": "./",
   "display": "standalone",
   "background_color": "#120c37",

@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#120c37">
+  <meta name="description" content="A pocket arcade racer at golden hour. Dodge traffic, collect lightning and send a friend your replay.">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <title>Sunset Rush — Whatever Arcade</title>
+  <link rel="icon" href="./icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="./arcade-192.png">
+  <link rel="manifest" href="./app.webmanifest">
+  <link rel="preload" href="./fonts/Montserrat_700Bold.woff" as="font" type="font/woff" crossorigin>
+  <link rel="preload" href="./fonts/BarlowCondensed_700Bold_Italic.woff" as="font" type="font/woff" crossorigin>
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+<svg class="sprites" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+  <symbol id="trophy" viewBox="0 0 24 24"><path d="M6 3h12v5c0 4.5-2.2 7-6 7s-6-2.5-6-7V3Zm0 2H2v2c0 3 2 5 5 5m11-7h4v2c0 3-2 5-5 5m-5 3v4m-5 2h10m-8 0 1-2h4l1 2"/><path d="M12 6v4m-2-2h4" stroke-width="1.4"/></symbol>
+  <symbol id="speaker" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M2 8h4l6-5v18l-6-5H2z"/><path d="M15.5 8a6 6 0 0 1 0 8m3-11a10 10 0 0 1 0 14"/></symbol>
+  <symbol id="silent" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M2 8h4l6-5v18l-6-5H2z"/><path d="m16 9 6 6m0-6-6 6"/></symbol>
+  <symbol id="question" viewBox="0 0 24 24"><path stroke-width="2.6" d="M7.5 8a4.6 4.6 0 1 1 7.2 3.6Q12 13.3 12 15"/><circle cx="12" cy="19.6" r="1.5" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="arrow" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7" stroke-width="2.8"/></symbol>
+  <symbol id="speed" viewBox="0 0 30 24"><path fill="currentColor" stroke="none" d="M1 2h7l8 10-8 10H1l8-10zm12 0h7l8 10-8 10h-7l8-10z"/></symbol>
+  <symbol id="power" viewBox="0 0 24 24"><path d="M13 1h6L14 10h5L7 23l3-10H5z" fill="currentColor" stroke-width="1"/></symbol>
+  <symbol id="pauseIcon" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M5 4h5v16H5zm9 0h5v16h-5z"/></symbol>
+  <symbol id="play" viewBox="0 0 24 24"><path d="M7 4v16l13-8z" fill="currentColor"/></symbol>
+  <symbol id="share" viewBox="0 0 24 24"><path d="M12 15V2m-5 5 5-5 5 5M7 11H4v10h16V11h-3"/></symbol>
+  <symbol id="cross" viewBox="0 0 24 24"><path d="M6 6l12 12m0-12L6 18"/></symbol>
+  <symbol id="key" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></symbol>
+</svg>
+<main id="app" data-state="menu">
+  <canvas id="view" aria-label="Sunset highway with three lanes, passing cars and collectible lightning bolts"></canvas>
+  <div id="menu" class="layer">
+    <div class="bar">
+      <button id="best" aria-label="View best runs">
+        <svg><use href="#trophy"/></svg>
+        <span class="stack">Best<span class="digits" id="record">0 m</span></span>
+      </button>
+      <div class="row">
+        <button class="round audio" aria-label="Sound" aria-pressed="true"><svg><use href="#speaker"/></svg></button>
+        <button class="round" id="help" aria-label="How to play"><svg><use href="#question"/></svg></button>
+      </div>
+    </div>
+    <h1><img src="./sunset.svg" alt="Sunset Rush" width="640" height="250" draggable="false"></h1>
+    <div id="garage" role="group" aria-label="Choose car color">
+      <button class="round prev" id="prev" aria-label="Previous paint color"><svg><use href="#arrow"/></svg></button>
+      <output id="paintName" aria-live="polite"></output>
+      <button class="round" id="next" aria-label="Next paint color"><svg><use href="#arrow"/></svg></button>
+    </div>
+    <div id="launch">
+      <button id="start" class="primary"><span>Start run</span><svg viewBox="0 0 30 24"><use href="#speed"/></svg></button>
+      <div class="hint" id="controls">
+        <span class="keys"><kbd><svg><use href="#key"/></svg></kbd><kbd><svg><use href="#key"/></svg></kbd> to steer</span>
+        <span class="touch">Tap either side to steer</span>
+      </div>
+      <button id="challenge" class="hint" hidden></button>
+    </div>
+  </div>
+
+  <div id="hud" class="layer" hidden>
+    <div class="bar">
+      <div class="stack">Distance<span class="digits" id="distance">0 m</span></div>
+      <div id="target" class="stack" hidden>To beat<span class="digits" id="goal"></span></div>
+      <div class="row">
+        <button class="round audio" aria-label="Sound" aria-pressed="true"><svg><use href="#speaker"/></svg></button>
+        <button class="round" id="pause" aria-label="Pause"><svg><use href="#pauseIcon"/></svg></button>
+      </div>
+    </div>
+    <div id="announcement" class="digits" role="status"></div>
+    <div class="instruments">
+      <span id="speedText" class="digits">0</span><span class="unit">km/h</span>
+      <div class="meter" aria-label="Rush charge">
+        <svg><use href="#power"/></svg>
+        <div id="charge"><i></i><i></i><i></i></div>
+      </div>
+    </div>
+    <div id="steering">
+      <button id="left" class="round prev" aria-label="Steer left"><svg><use href="#arrow"/></svg></button>
+      <button id="right" class="round" aria-label="Steer right"><svg><use href="#arrow"/></svg></button>
+    </div>
+    <div id="watch" hidden><span>Replay</span><button id="stopReplay" class="quiet">End replay</button></div>
+  </div>
+  <div id="shade" hidden>
+    <section id="panel" role="dialog" aria-modal="true" aria-labelledby="heading" tabindex="-1">
+      <button id="close" class="round" aria-label="Close"><svg><use href="#cross"/></svg></button>
+      <div class="kicker" id="eyebrow"></div>
+      <h2 id="heading"></h2>
+      <div id="body"></div>
+    </section>
+  </div>
+  <div id="toast" role="status"></div>
+  <noscript>Turn on JavaScript to play Sunset Rush.</noscript>
+</main>
+<script type="module" src="./js/app.mjs"></script>
+</body>
+</html>

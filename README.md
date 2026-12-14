@@ -1,45 +1,44 @@
-# Sunset Rush
+# Tideknot
 
-[Play on GitHub Pages](https://jenschristianschroder.github.io/whatever/)
+[Play Tideknot](https://jenschristianschroder.github.io/whatever/)
 
-A one-thumb arcade racer with a pixel-art coastline and an original Web Audio synth score. The road cycles through Sunset Bay, Violet Ridge, Midnight Keys and Daybreak Point.
+You are a golden koi hunting three sea gods. Each one guards a different kind of pearl. The entire hunt takes place under one finger.
 
-Save the game to your phone’s home screen for a standalone view. After the first successful load, a service worker stores the game for offline play in browsers that support it.
+## In the water
 
-## Drive
+1. Touch the water to start the clock. Draw a loop around a gold pearl and cross your own wake to close it. Lifting your finger cuts the thread. The koi remains vulnerable.
+2. Avoid red projectiles and clear them by enclosing them in a loop. Leave the striped zones before the dragon dives or the current strikes.
+3. Catch two pearls at once for a stronger hit and a clear screen. The Veiled Bell requires both in one loop. The Drowned Sun pairs gold with a red pearl that costs a life if enclosed.
+4. Pick a gift between fights. Lives carry over. Catch again within 3.4 seconds to build a chain. Time left on the clock and the number of shots you clear both affect your score.
 
-- Tap either half of the screen, swipe sideways, or use the arrow keys or A and D. The car accelerates automatically.
-- Collect three lightning bolts for 4.5 seconds of Rush. You can pass through traffic while the blue exhaust is lit.
-- Tap the arrows by the parked car to change its paint. Open the trophy to see the best five runs on this device.
-- Use the speaker or M to switch sound on or off. Pause with the pause button, P or Escape.
+Tap the arrows on the title screen to choose a difficulty.
 
-At the end of a run, choose **Challenge a friend**. The link carries a road seed, distance, paint color and a compact record of lane changes in the URL fragment. Everyone on that link races the same traffic. A friend can also watch the replay if it fits within 1,700 characters of steering data. Very long runs still share the road and score. These are friendly challenges, with no server or verified rankings.
+| Difficulty | Lives | Attack speed | Score multiplier |
+| --- | ---: | ---: | ---: |
+| Fierce | 3 | 1× | 1× |
+| Brutal | 2 | 1.21× | 1.6× |
+| One life | 1 | 1.36× | 2.4× |
 
-## Run locally
+**How to play → Practice** opens an untimed pool with no incoming attacks. Use a finger, a mouse or arrow keys / WASD. Pause with the button, P or Escape. Sound starts after a gesture.
 
-Use a static HTTP server that serves JavaScript modules.
+**Challenge a friend** shares the difficulty, seed and target score as a URL fragment. The seed determines pearl placement and gift offers. Attacks react to your movement. Scores are kept on the device, with no account or verified leaderboard. The previous [Sunset Rush game](https://jenschristianschroder.github.io/whatever/rush.html) still reads its own saved runs. Old race challenge links open that game automatically.
+
+## Development
+
+The game runs as a static site. The simulation, Canvas 2D renderer and Web Audio score use browser APIs. All assets are served locally, with an offline cache after the first successful install on supported browsers.
 
 ```sh
 python3 -m http.server 8000 --directory site
 ```
 
-Open [localhost on port 8000](http://localhost:8000). All paths are relative to the site. There is no build step, external asset host or runtime package install. The car sprites, horizon, scenery and moving roadway are drawn in Canvas 2D. Audio starts after interaction. Scores and preferences stay in local storage.
-
-## Test and deploy
-
-The simulation uses a fixed 60 Hz clock independent of display refresh. Run the deterministic gameplay tests with a recent Node.js release.
+Open [localhost on port 8000](http://localhost:8000). To run the simulation tests and the end-to-end tests with a recent Node release and Chrome installed, use the following commands.
 
 ```sh
 node --test tests/*.test.mjs
-```
-
-The browser smoke test needs Chrome and Playwright Core. It serves the site at a project subpath, tests the interface at five sizes, checks an offline reload, and saves screenshots in `test-results/`.
-
-```sh
 npm install --no-save --no-package-lock --ignore-scripts playwright-core@1.56.1
 node tests/browser.mjs
 ```
 
-The Pages workflow runs both checks before publishing only `site/` from `main`. It can also be run manually from the Actions tab.
+Pushing to main triggers the GitHub Pages workflow for site or test changes. It checks the simulation, versions the module graph, verifies touch and mouse gestures at five viewport sizes, saves screenshots and publishes the tested site directory.
 
-The local subsets of Barlow Condensed and Montserrat are distributed under the SIL Open Font License. Their licenses are included alongside the fonts.
+Cormorant Garamond and Manrope are distributed under the SIL Open Font License. The archive uses Barlow Condensed and Montserrat. Each font's license is included with the files.

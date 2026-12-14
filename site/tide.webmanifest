@@ -1,0 +1,15 @@
+{
+  "name": "Tideknot",
+  "short_name": "Tideknot",
+  "description": "One golden koi against three sea gods. Draw loops in the water and survive the hunt.",
+  "id": "./index.html",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#04181c",
+  "theme_color": "#04181c",
+  "icons": [
+    { "src":"./tide/koi-192.png", "sizes":"192x192", "type":"image/png" },
+    { "src":"./tide/koi-512.png", "sizes":"512x512", "type":"image/png" }
+  ]
+}

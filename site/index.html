@@ -3,96 +3,106 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-  <meta name="theme-color" content="#120c37">
-  <meta name="description" content="A pocket arcade racer at golden hour. Dodge traffic, collect lightning and send a friend your replay.">
+  <meta name="theme-color" content="#04181c">
+  <meta name="description" content="You are the last golden koi. Draw loops in the water, snare pearls and bring down three sea gods in a one-finger boss hunt.">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <title>Sunset Rush — Whatever Arcade</title>
-  <link rel="icon" href="./icon.svg" type="image/svg+xml">
-  <link rel="apple-touch-icon" href="./arcade-192.png">
-  <link rel="manifest" href="./app.webmanifest">
-  <link rel="preload" href="./fonts/Montserrat_700Bold.woff" as="font" type="font/woff" crossorigin>
-  <link rel="preload" href="./fonts/BarlowCondensed_700Bold_Italic.woff" as="font" type="font/woff" crossorigin>
-  <link rel="stylesheet" href="./style.css">
+  <meta property="og:title" content="Tideknot">
+  <meta property="og:description" content="One koi against three sea gods. Can you bind them all?">
+  <meta property="og:image" content="https://jenschristianschroder.github.io/whatever/tide/duel.webp">
+  <title>Tideknot</title>
+  <script>if(location.hash.startsWith('#race=1.'))location.replace('./rush.html'+location.hash)</script>
+  <link rel="icon" type="image/png" href="./tide/koi-192.png">
+  <link rel="apple-touch-icon" href="./tide/koi-192.png">
+  <link rel="manifest" href="./tide.webmanifest">
+  <link rel="preload" href="./tide/duel.webp" as="image" fetchpriority="high">
+  <link rel="preload" href="./tide/CormorantGaramond_700Bold.woff" as="font" type="font/woff" crossorigin>
+  <link rel="preload" href="./tide/Manrope_700Bold.woff" as="font" type="font/woff" crossorigin>
+  <link rel="stylesheet" href="./tide/game.css">
 </head>
-<body>
-<svg class="sprites" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
-  <symbol id="trophy" viewBox="0 0 24 24"><path d="M6 3h12v5c0 4.5-2.2 7-6 7s-6-2.5-6-7V3Zm0 2H2v2c0 3 2 5 5 5m11-7h4v2c0 3-2 5-5 5m-5 3v4m-5 2h10m-8 0 1-2h4l1 2"/><path d="M12 6v4m-2-2h4" stroke-width="1.4"/></symbol>
-  <symbol id="speaker" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M2 8h4l6-5v18l-6-5H2z"/><path d="M15.5 8a6 6 0 0 1 0 8m3-11a10 10 0 0 1 0 14"/></symbol>
-  <symbol id="silent" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M2 8h4l6-5v18l-6-5H2z"/><path d="m16 9 6 6m0-6-6 6"/></symbol>
-  <symbol id="question" viewBox="0 0 24 24"><path stroke-width="2.6" d="M7.5 8a4.6 4.6 0 1 1 7.2 3.6Q12 13.3 12 15"/><circle cx="12" cy="19.6" r="1.5" fill="currentColor" stroke="none"/></symbol>
-  <symbol id="arrow" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7" stroke-width="2.8"/></symbol>
-  <symbol id="speed" viewBox="0 0 30 24"><path fill="currentColor" stroke="none" d="M1 2h7l8 10-8 10H1l8-10zm12 0h7l8 10-8 10h-7l8-10z"/></symbol>
-  <symbol id="power" viewBox="0 0 24 24"><path d="M13 1h6L14 10h5L7 23l3-10H5z" fill="currentColor" stroke-width="1"/></symbol>
-  <symbol id="pauseIcon" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M5 4h5v16H5zm9 0h5v16h-5z"/></symbol>
-  <symbol id="play" viewBox="0 0 24 24"><path d="M7 4v16l13-8z" fill="currentColor"/></symbol>
-  <symbol id="share" viewBox="0 0 24 24"><path d="M12 15V2m-5 5 5-5 5 5M7 11H4v10h16V11h-3"/></symbol>
-  <symbol id="cross" viewBox="0 0 24 24"><path d="M6 6l12 12m0-12L6 18"/></symbol>
-  <symbol id="key" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></symbol>
-</svg>
-<main id="app" data-state="menu">
-  <canvas id="view" aria-label="Sunset highway with three lanes, passing cars and collectible lightning bolts"></canvas>
-  <div id="menu" class="layer">
-    <div class="bar">
-      <button id="best" aria-label="View best runs">
-        <svg><use href="#trophy"/></svg>
-        <span class="stack">Best<span class="digits" id="record">0 m</span></span>
-      </button>
-      <div class="row">
-        <button class="round audio" aria-label="Sound" aria-pressed="true"><svg><use href="#speaker"/></svg></button>
-        <button class="round" id="help" aria-label="How to play"><svg><use href="#question"/></svg></button>
+<body data-state="home">
+  <svg aria-hidden="true" class="library" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <symbol id="cup" viewBox="0 0 24 24">
+        <path d="M6 3h12v5c0 4-2.8 7.5-6 7.5S6 12 6 8zM6 5H2v2c0 3 2 5 5 5m11-7h4v2c0 3-2 5-5 5m-5 3.5V19m-5 2h10l-2-2H9z"/>
+        <path d="m12 5 1.7 3L12 11l-1.7-3Z" fill="currentColor" stroke="none"/>
+      </symbol>
+      <symbol id="speaker" viewBox="0 0 24 24">
+        <path d="M2 9h4l6-5v16l-6-5H2zM16 8a5.9 5.9 0 0 1 0 8m3-11a10.2 10.2 0 0 1 0 14"/>
+      </symbol>
+      <symbol id="muted" viewBox="0 0 24 24"><path d="M2 9h4l6-5v16l-6-5H2zM16 9l6 6m-6 0 6-6"/></symbol>
+      <symbol id="book" viewBox="0 0 24 24"><path d="M2 5q6-2 10 1 4-3 10-1v14q-5-2-10 1-5-3-10-1zM12 6v14"/></symbol>
+      <symbol id="chev" viewBox="0 0 24 24"><path d="m8 4 8 8-8 8"/></symbol>
+      <symbol id="bars" viewBox="0 0 24 24"><path stroke-width="3" d="M8 5v14M16 5v14"/></symbol>
+      <symbol id="cross" viewBox="0 0 24 24"><path d="m5 5 14 14M19 5 5 19"/></symbol>
+      <symbol id="share" viewBox="0 0 24 24"><path d="M12 15V2M7 7l5-5 5 5M5 10H3v11h18V10h-2"/></symbol>
+      <symbol id="life" viewBox="0 0 24 24"><path d="M12 21C7 16 2 13 2 8a5.45 5.45 0 0 1 10-3 5.45 5.45 0 0 1 10 3c0 5-5 8-10 13Z"/></symbol>
+      <symbol id="knot" viewBox="0 0 24 24"><path d="M2 22C13 16 23 10 19 5 14-1 4 4 5 11 6 18 14 18 22 16"/><circle cx="12" cy="9.5" r="2.2"/></symbol>
+      <symbol id="wave" viewBox="0 0 24 24"><path d="M1 17q5 4 11 0 6 4 11 0M3 14C10 12 8 4 16 4q5 0 6 5c-5-3-9 3-4 5q-4 1-6-1-3 3-9 1Z"/></symbol>
+      <symbol id="moon" viewBox="0 0 24 24"><path d="M21 14A9.6 9.6 0 1 1 10 3a8.4 8.4 0 0 0 11 11z"/><path d="m17 2 1 4 3 1-3 1-1 4-1-4-3-1 3-1z"/></symbol>
+      <symbol id="burst" viewBox="0 0 24 24"><path d="m12 1 2 7 6-4-4 6 7 2-7 2 4 6-6-4-2 7-2-7-6 4 4-6-7-2 7-2-4-6 6 4Z"/></symbol>
+      <symbol id="time" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></symbol>
+      <symbol id="sigil" viewBox="0 0 240 56">
+        <g id="fin">
+          <path d="M2 29h80m-12-3h20m-8 3 4 3 4-3-4-3Zm10 0h5"/>
+          <path d="M45 29Q88 27 103 16M100 33a20 20 0 0 0 32 10" opacity=".65"/>
+          <path fill="currentColor" stroke="none" d="M91 24q11-3 16-9c5-7 17-8 22-1 2 3 2 8-2 10-3 2-7-1-7-4q-1-8-10-4c-6 3-12 8-19 8M77 29l4 2 5-2-5-2Z"/>
+          <path d="M102 21c15-24 35-14 35 6 0 10-14 13-17 5-2-5-4-8-9-6q-6 2-8 9"/>
+        </g>
+        <use href="#fin" transform="rotate(180 120 28)"/>
+        <path fill="currentColor" d="m120 1 2 4-2 4-2-4Zm0 46 2 4-2 4-2-4Zm0-23 2 4-2 4-2-4Z"/>
+      </symbol>
+    </defs>
+  </svg>
+  <main id="home">
+    <div id="cover" aria-hidden="true"></div>
+    <div id="embers" aria-hidden="true"></div>
+    <div class="tools">
+      <button class="round" id="records" aria-label="Best hunts"><svg><use href="#cup"/></svg></button>
+      <button class="round" id="sound" aria-label="Sound" aria-pressed="true"><svg><use href="#speaker"/></svg></button>
+    </div>
+    <div class="launch">
+      <div class="wordmark">
+        <svg class="ornament" aria-hidden="true"><use href="#sigil"/></svg>
+        <h1>Tideknot</h1>
+      </div>
+      <div class="controls">
+        <div class="difficulty">
+          <button id="prev" aria-label="Previous difficulty"><svg><use href="#chev"/></svg></button>
+          <div aria-live="polite" aria-atomic="true">
+            <small>Difficulty</small>
+            <span id="mode">Fierce</span>
+          </div>
+          <button id="next" aria-label="Next difficulty"><svg><use href="#chev"/></svg></button>
+        </div>
+        <button id="start" class="gold"><span>Begin hunt</span></button>
+        <button id="guide" class="quiet"><svg><use href="#book"/></svg>How to play</button>
       </div>
     </div>
-    <h1><img src="./sunset.svg" alt="Sunset Rush" width="640" height="250" draggable="false"></h1>
-    <div id="garage" role="group" aria-label="Choose car color">
-      <button class="round prev" id="prev" aria-label="Previous paint color"><svg><use href="#arrow"/></svg></button>
-      <output id="paintName" aria-live="polite"></output>
-      <button class="round" id="next" aria-label="Next paint color"><svg><use href="#arrow"/></svg></button>
-    </div>
-    <div id="launch">
-      <button id="start" class="primary"><span>Start run</span><svg viewBox="0 0 30 24"><use href="#speed"/></svg></button>
-      <div class="hint" id="controls">
-        <span class="keys"><kbd><svg><use href="#key"/></svg></kbd><kbd><svg><use href="#key"/></svg></kbd> to steer</span>
-        <span class="touch">Tap either side to steer</span>
+  </main>
+  <section id="arena" hidden aria-label="The hunt">
+    <canvas id="water" tabindex="0" aria-label="Drag a loop around a gold pearl. Cross your own trail to close the loop. Dodge red attacks."></canvas>
+    <div id="hud">
+      <div class="readout"><div id="lives"></div><b id="score">0</b></div>
+      <div class="enemy">
+        <small id="stage"></small>
+        <h2 id="god"></h2>
+        <div id="health"></div>
+        <div id="notice" role="status"></div>
       </div>
-      <button id="challenge" class="hint" hidden></button>
+      <b id="timer"><svg><use href="#time"/></svg><span></span></b>
+      <button class="round" id="pause" aria-label="Pause"><svg><use href="#bars"/></svg></button>
     </div>
-  </div>
-
-  <div id="hud" class="layer" hidden>
-    <div class="bar">
-      <div class="stack">Distance<span class="digits" id="distance">0 m</span></div>
-      <div id="target" class="stack" hidden>To beat<span class="digits" id="goal"></span></div>
-      <div class="row">
-        <button class="round audio" aria-label="Sound" aria-pressed="true"><svg><use href="#speaker"/></svg></button>
-        <button class="round" id="pause" aria-label="Pause"><svg><use href="#pauseIcon"/></svg></button>
-      </div>
+    <div id="instruction">
+      <h2></h2>
+      <p></p>
     </div>
-    <div id="announcement" class="digits" role="status"></div>
-    <div class="instruments">
-      <span id="speedText" class="digits">0</span><span class="unit">km/h</span>
-      <div class="meter" aria-label="Rush charge">
-        <svg><use href="#power"/></svg>
-        <div id="charge"><i></i><i></i><i></i></div>
-      </div>
-    </div>
-    <div id="steering">
-      <button id="left" class="round prev" aria-label="Steer left"><svg><use href="#arrow"/></svg></button>
-      <button id="right" class="round" aria-label="Steer right"><svg><use href="#arrow"/></svg></button>
-    </div>
-    <div id="watch" hidden><span>Replay</span><button id="stopReplay" class="quiet">End replay</button></div>
-  </div>
-  <div id="shade" hidden>
-    <section id="panel" role="dialog" aria-modal="true" aria-labelledby="heading" tabindex="-1">
-      <button id="close" class="round" aria-label="Close"><svg><use href="#cross"/></svg></button>
-      <div class="kicker" id="eyebrow"></div>
-      <h2 id="heading"></h2>
-      <div id="body"></div>
-    </section>
-  </div>
-  <div id="toast" role="status"></div>
-  <noscript>Turn on JavaScript to play Sunset Rush.</noscript>
-</main>
-<script type="module" src="./js/app.mjs"></script>
+  </section>
+  <dialog id="sheet" aria-labelledby="heading">
+    <div id="content"></div>
+    <button class="round" id="close" aria-label="Close"><svg><use href="#cross"/></svg></button>
+  </dialog>
+  <noscript>Turn on JavaScript to play Tideknot.</noscript>
+  <script type="module" src="./tide/play.mjs"></script>
 </body>
 </html>
