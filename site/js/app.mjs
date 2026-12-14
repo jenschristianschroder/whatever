@@ -24,9 +24,24 @@ let state='menu', run=null, replay=null, challenge=parseCode(location.hash)
 let last=0, clock=0, elapsed=0, accumulator=0, play=0, impact=0, spin=0
 let timer=0, toastTimer, paintTimer, focusBefore, dismiss, result, high=0, lastCount=0
 let lastDraw=0, needsDraw=true, pointer=null, runColor=color
+let frameTime=0, fallback=null
+
+// Some embedded browsers deliver animation frames only once a second.
+// Let the display drive normal play. A timer fills long gaps on visible runs
+// only and goes away entirely when paused, in a menu or on the results screen.
+function checkClock(){
+  const now=performance.now()
+  if(!document.hidden && now-frameTime>90 && now-lastDraw>20) render(now)
+}
 
 function setState(next) {
   state=next
+  if(['launch','count','run','crash'].includes(next)) {
+    if(fallback===null) fallback=setInterval(checkClock,1000/30)
+  } else {
+    clearInterval(fallback)
+    fallback=null
+  }
   elapsed=0
   pointer=null
   $('app').dataset.state=state
@@ -321,8 +336,13 @@ function advance(dt) {
   }
 }
 
+function displayFrame(now){
+  requestAnimationFrame(displayFrame)
+  frameTime=now
+  render(now)
+}
+
 function render(now){
-  requestAnimationFrame(render)
   if(document.hidden) return
   if(!needsDraw) {
     if(['paused','results'].includes(state) || dismiss) return
@@ -331,7 +351,9 @@ function render(now){
   }
   needsDraw=false
   lastDraw=now
-  const dt=clamp((now-last)/1000,0,.1)
+  // Replays can safely catch up through dropped frames, while live players
+  // need a chance to react after a stall. Both paths step the same simulation.
+  const dt=clamp((now-last)/1000,0,replay && state==='run'?1:.1)
   last=now
   clock+=dt
   advance(dt)
@@ -434,7 +456,7 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden) pause();la
 updateMenu()
 updateAudio()
 if(challenge) challengeInfo()
-requestAnimationFrame(render)
+requestAnimationFrame(displayFrame)
 
 if('serviceWorker' in navigator && window.isSecureContext) {
   navigator.serviceWorker.register('./sw.js',{scope:'./',updateViaCache:'none'})

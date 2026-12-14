@@ -29,6 +29,15 @@ try {
   for (const [width,height,phone] of [[320,568,true],[390,844,true],[844,390,true],[768,1024,true],[1440,900,false]]) {
     console.log('Checking',width,height)
     const page=await browser.newPage({viewport:{width,height},isMobile:phone,hasTouch:phone})
+    if(width===844) {
+      // Simulate an embedded viewer that stops delivering regular animation frames.
+      await page.addInitScript(()=>{
+        const frame=window.requestAnimationFrame.bind(window)
+        window.requestAnimationFrame=callback=>window.slowFrames
+          ?setTimeout(()=>callback(performance.now()),1000)
+          :frame(callback)
+      })
+    }
     page.setDefaultTimeout(15000)
     page.on('pageerror',e=>{console.error(e);errors.push(String(e))})
     page.on('response',r=>{if(r.status()>=400 && !r.url().endsWith('/favicon.ico'))errors.push(r.url())})
@@ -61,6 +70,20 @@ try {
       await shot('offline')
       await page.context().setOffline(false)
       console.log('Offline reload and driving passed')
+    }
+    if(width===844) {
+      await press('#start')
+      await state('run')
+      const delta=await page.evaluate(async()=>{
+        const distance=()=>parseInt(document.querySelector('#distance').textContent)
+        const start=distance()
+        window.slowFrames=true
+        await new Promise(done=>setTimeout(done,1650))
+        window.slowFrames=false
+        return distance()-start
+      })
+      assert.ok(delta>35,'visible driving should keep moving with throttled animation frames')
+      console.log('Throttled animation test passed, metres driven',delta)
     }
     if(width===390||!phone) {
       if(phone) await press('#start')
